@@ -22,7 +22,14 @@ int main() {
                 renderer.window.close();
 
             auto elementary_event = input_adapter.translate(event);
-            game.handle_input(elementary_event);
+
+            if (elementary_event != ElementaryEvent::None) {
+                game.handle_input(elementary_event);
+            }
+        }
+        auto stateful_events = input_adapter.poll_stateful_input();
+        for (const auto& stateful_event : stateful_events) {
+            game.handle_input(stateful_event);
         }
 
         sf::Time dt = my_clock.restart();

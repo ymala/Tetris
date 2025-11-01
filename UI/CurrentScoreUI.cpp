@@ -6,7 +6,7 @@
 
 CurrentScoreUI::CurrentScoreUI() {
     x = 500;
-    y = 60;
+    y = 120;
     text = "Current score: " + std::to_string(current_score) +
-        "\n Current level: " + std::to_string(current_level);
+        "\nCurrent level: " + std::to_string(current_level);
 }

@@ -19,6 +19,10 @@ void GameOverState::on_enter() {
             "game_board",
             "keyboard_meaning"}
         );
+    ui_manager.set_text(
+        "keyboard_meaning",
+    std::string("Press N --> to start new game \n"
+                    "Press Enter --> to return to Main Menu"));
 }
 
 
@@ -29,19 +33,17 @@ void GameOverState::update(double dt) {
 
         switch (command) {
             case GameCommand::ToMainMenu:
-                game.register_event(GameEvent::ProceedToMainMenu);
+                game.register_event(VoidGameEvent::ProceedToMainMenu);
                 command_queue = std::queue<GameCommand>();
                 break;
             case GameCommand::StartNewGame:
-                game.register_event(GameEvent::NewGameStarted);
+                game.register_event(VoidGameEvent::NewGameStarted);
                 command_queue = std::queue<GameCommand>();
                 break;
             default:
                 break;
         }
     }
-
-
 }
 
 

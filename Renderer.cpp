@@ -4,7 +4,7 @@
 
 #include "Renderer.h"
 
-#include <iostream>
+#include <SFML/Graphics/RectangleShape.hpp>
 #include <SFML/Graphics/Text.hpp>
 
 #include "UI/GameBoardUI.h"
@@ -17,15 +17,19 @@ Renderer::Renderer() {
         throw std::runtime_error("Cannot load font");
     }
 
-    render_map[UIType::Text] = [this](const UIElement& el) {
-        const auto& text_el = static_cast<const TextUI&>(el);
-        draw_text(text_el);
-    };
+    const float scale_factor = config::BLOCK_SIZE_PIXELS / config::PNG_TEXTURE_SIZE;
+    block_sprite.setScale(scale_factor, scale_factor);
 
-    render_map[UIType::GameBoard] = [this](const UIElement& el) {
-        const auto& board_el = static_cast<const GameBoardUI&>(el);
-        draw_game_board(board_el);
-    };
+    block_textures[TetrominoColor::Aqua].loadFromFile("../resources/aqua.png");
+    block_textures[TetrominoColor::Blue].loadFromFile("../resources/blue.png");
+    block_textures[TetrominoColor::Green].loadFromFile("../resources/green.png");
+    block_textures[TetrominoColor::Grey].loadFromFile("../resources/grey.png");
+    block_textures[TetrominoColor::Lime].loadFromFile("../resources/lime.png");
+    block_textures[TetrominoColor::Orange].loadFromFile("../resources/orange.png");
+    block_textures[TetrominoColor::Pink].loadFromFile("../resources/pink.png");
+    block_textures[TetrominoColor::Red].loadFromFile("../resources/red.png");
+    block_textures[TetrominoColor::Violet].loadFromFile("../resources/violet.png");
+    block_textures[TetrominoColor::Yellow].loadFromFile("../resources/yellow.png");
 }
 
 void Renderer::init_window() {
@@ -36,11 +40,23 @@ void Renderer::init_window() {
 
 void Renderer::render(GameEngine& game) {
     window.clear(sf::Color(128, 128, 128));
-
     const auto& ui_elements = game.get_visible_ui_elements();
+
     for (auto& element: ui_elements) {
-        auto& foo = render_map[element->get_type()];
-        foo(*element);
+        auto el_type = element->get_type();
+        switch (el_type) {
+            case UIType::Text: {
+                auto text_el = static_cast<TextUI*>(element);
+                draw_text(*text_el);
+                break;
+            }
+            case UIType::GameBoard: {
+                auto board_el = static_cast<GameBoardUI*>(element);
+                BaseTetromino* active_piece = game.get_active_piece();
+                draw_game_board(*board_el, active_piece);
+                break;
+            }
+        }
     }
     window.display();
 }
@@ -55,6 +71,82 @@ void Renderer::draw_text(const TextUI& text_el) {
     window.draw(text);
 }
 
-void Renderer::draw_game_board(const GameBoardUI &game_board_el) {
+void Renderer::draw_game_board(
+    const GameBoardUI &game_board_el, BaseTetromino* active_piece
+    ) {
+    window.draw(game_board_el.game_board_panel);
 
+    draw_frozen_grid(game_board_el);
+
+    if (active_piece) {
+        draw_active_piece(game_board_el, *active_piece);
+    }
+}
+
+void Renderer::draw_active_piece(
+    const GameBoardUI& game_board_el, const BaseTetromino& active_piece
+    ) {
+
+    block_sprite.setTexture(block_textures[active_piece.color]);
+
+    std::vector<Point> coords = active_piece.get_coords();
+
+    for (const Point& p : coords) {
+        sf::Vector2f screen_pos(
+            game_board_el.x + (p.x * config::BLOCK_SIZE_PIXELS) + config::BOARD_BORDER_THICK,
+            game_board_el.y + (p.y * config::BLOCK_SIZE_PIXELS) + config::BOARD_BORDER_THICK
+            );
+
+        block_sprite.setPosition(screen_pos);
+
+        window.draw(block_sprite);
+    }
+}
+
+
+void Renderer::draw_frozen_grid(const GameBoardUI &game_board_el) {
+
+    auto& grid_data = game_board_el.get_grid_data();
+
+    if (!game_board_el.is_animation_active()) {
+        animation_frame_counter = 0;
+
+        for (int y = 0; y < grid_data.size(); y++) {
+            draw_grid_row(game_board_el, grid_data[y], y);
+        }
+    } else {
+        animation_frame_counter++;
+        bool is_blink_on = (animation_frame_counter / 5) % 2 == 0;
+
+        for (int y = 0; y < grid_data.size(); y++) {
+
+            if (!game_board_el.is_line_animating(y)) {
+                draw_grid_row(game_board_el, grid_data[y], y);
+            } else if (is_blink_on) draw_grid_row(game_board_el, grid_data[y], y);
+
+        }
+    }
+}
+
+void Renderer::draw_grid_row(
+    const GameBoardUI& game_board_el,
+    const std::vector<TetrominoColor>& row_data,
+    int y_index)
+{
+    for (int x = 0; x < row_data.size(); x++) {
+
+        TetrominoColor color = row_data[x];
+        if (color != TetrominoColor::None) {
+
+            block_sprite.setTexture(block_textures[color]);
+
+            sf::Vector2f screen_pos(
+                game_board_el.x + (x * config::BLOCK_SIZE_PIXELS) + config::BOARD_BORDER_THICK,
+                game_board_el.y + (y_index * config::BLOCK_SIZE_PIXELS) + config::BOARD_BORDER_THICK
+            );
+
+            block_sprite.setPosition(screen_pos);
+            window.draw(block_sprite);
+        }
+    }
 }

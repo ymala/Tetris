@@ -6,6 +6,6 @@
 
 BestScoreUI::BestScoreUI() {
     x = 500;
-    y = 20;
+    y = 30;
     text = "Best score: " + std::to_string(best_score);
 }

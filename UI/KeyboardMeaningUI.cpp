@@ -5,7 +5,6 @@
 #include "KeyboardMeaningUI.h"
 
 KeyboardMeaningUI::KeyboardMeaningUI() {
-    x = 500;
+    x = 450;
     y = 400;
-    text = std::string("Keyboard meaning will be here");
 }

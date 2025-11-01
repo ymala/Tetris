@@ -43,7 +43,28 @@ add_executable(Tetris main.cpp
         UI/TextUI.h
         UI/CurrentScoreUI.cpp
         UI/CurrentScoreUI.h
-        states/GameState.cpp)
+        states/GameState.cpp
+        tetromino/BaseTetromino.h
+        tetromino/ITetromino.cpp
+        tetromino/ITetromino.h
+        tetromino/JTetromino.cpp
+        tetromino/JTetromino.h
+        tetromino/LTetromino.cpp
+        tetromino/LTetromino.h
+        tetromino/OTetromino.cpp
+        tetromino/OTetromino.h
+        tetromino/STetromino.cpp
+        tetromino/STetromino.h
+        tetromino/TTetromino.cpp
+        tetromino/TTetromino.h
+        tetromino/ZTetromino.cpp
+        tetromino/ZTetromino.h
+        TetrominoFactory.cpp
+        TetrominoFactory.h
+        GameBoard.cpp
+        GameBoard.h
+        tetromino/BaseTetromino.cpp
+        GameConfig.h)
 set_target_properties(Tetris PROPERTIES MACOSX_BUNDLE_HIGH_RESOLUTION_CAPABLE TRUE)
 
 target_link_libraries(Tetris PRIVATE

@@ -18,6 +18,10 @@ void MainMenuState::on_enter() {
         "saved_games",
         "keyboard_meaning"
     });
+    ui_manager.set_text(
+        "keyboard_meaning",
+        std::string("Press N --> to start new game \n"
+                        "Press S --> to resume saved game"));
 }
 
 
@@ -28,11 +32,11 @@ void MainMenuState::update(double dt) {
 
         switch (command) {
             case GameCommand::ResumeSavedGame:
-                game.register_event(GameEvent::SavedGameResumed);
+                game.register_event(VoidGameEvent::SavedGameResumed);
                 command_queue = std::queue<GameCommand>();
                 break;
             case GameCommand::StartNewGame:
-                game.register_event(GameEvent::NewGameStarted);
+                game.register_event(VoidGameEvent::NewGameStarted);
                 command_queue = std::queue<GameCommand>();
                 break;
             default:
