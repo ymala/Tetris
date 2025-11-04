@@ -16,12 +16,11 @@ void MainMenuState::on_enter() {
     ui_manager.show({
         "best_score",
         "saved_games",
-        "keyboard_meaning"
+        "keyboard_meaning",
     });
     ui_manager.set_text(
         "keyboard_meaning",
-        std::string("Press N --> to start new game \n"
-                        "Press S --> to resume saved game"));
+        std::string("N:  start new game!\nS:  Continue saved game"));
 }
 
 

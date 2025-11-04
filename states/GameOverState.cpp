@@ -21,8 +21,8 @@ void GameOverState::on_enter() {
         );
     ui_manager.set_text(
         "keyboard_meaning",
-    std::string("Press N --> to start new game \n"
-                    "Press Enter --> to return to Main Menu"));
+    std::string("THIS GAME IS OVER \n\nN:  start new game \n"
+                    "Enter:  return to Main Menu"));
 }
 
 

@@ -88,3 +88,31 @@ int GameBoard::clear_full_lines() {
     }
     return num_lines_cleared;
 }
+
+BoardMemento GameBoard::get_memento() {
+    auto memento = BoardMemento{
+        config::BOARD_WIDTH_UNITS,
+        config::BOARD_LOGICAL_HEIGHT,
+        config::BOARD_BUFFER_HEIGHT,
+{}
+    };
+    for (int i = 0; i < height; i++) {
+        for (int j = 0; j < width; j++) {
+            memento.grid[i][j] = grid[i][j];
+        }
+    }
+    return memento;
+}
+
+void GameBoard::restore_from_memento(BoardMemento memento) {
+    if (memento.width != width || memento.logical_height != height)
+    {
+        throw std::runtime_error("Different config for saved an current version");
+    }
+    for (int i = 0; i < height; i++) {
+        for (int j = 0; j < width; j++) {
+            grid[i][j] = memento.grid[i][j];
+        }
+    }
+}
+

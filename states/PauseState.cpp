@@ -19,13 +19,14 @@ void PauseState::on_enter() {
         "best_score",
         "game_board",
         "current_score",
-        "keyboard_meaning"
+        "keyboard_meaning",
+        "saved_games"
         });
     ui_manager.set_text(
     "keyboard_meaning",
-    std::string("Press Spase --> to resume this game \n"
-                    "Press S --> to save this game\n"
-                    "Press Esc --> to return to Main Menu"));
+    std::string("Spase:  resume this game \n"
+                    "S:  save this game\n"
+                    "Esc:  return to Main Menu"));
 }
 
 
@@ -42,6 +43,9 @@ void PauseState::update(double dt) {
             case GameCommand::ResumeCurrentGame:
                 game.register_event(VoidGameEvent::CurrenGameResumed);
                 command_queue = std::queue<GameCommand>();
+                break;
+            case GameCommand::SaveGame:
+                game.save_game();
                 break;
             default:
                 break;

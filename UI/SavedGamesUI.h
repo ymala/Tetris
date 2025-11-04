@@ -9,8 +9,9 @@
 
 class SavedGamesUI: public TextUI {
 public:
-    SavedGamesUI();
+    explicit SavedGamesUI(const SavedGameSubscrMethod& game_save_sub_method);
     UIType get_type() const override {return UIType::Text;}
+    void on_game_saved(std::string name);
 };
 
 

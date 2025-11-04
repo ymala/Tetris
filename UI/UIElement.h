@@ -4,7 +4,7 @@
 
 #ifndef UIELEMENT_H
 #define UIELEMENT_H
-#include "../AllEnums.h"
+#include "../utils/AllEnums.h"
 
 class UIElement {
 public:

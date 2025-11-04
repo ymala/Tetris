@@ -6,6 +6,7 @@
 #define PLAYINGSTATE_H
 #include "GameState.h"
 #include "../GameBoard.h"
+#include "../utils/TetrisMemento.h"
 
 
 class BaseTetromino;
@@ -17,8 +18,10 @@ public:
     void update(double dt) override;
     void on_enter() override;
     BaseTetromino* get_active_piece_ptr() const {return active_piece.get();}
+    TetrisMemento create_memento();
+    void restore_from_memento(TetrisMemento& memento);
 private:
-    Point spawning_point = Point{5, 0};
+    Point spawning_point = Point{config::BOARD_WIDTH_UNITS / 2, 0};
     PlayingSubState current_substate;
     std::unique_ptr<GameBoard> board;
     std::unique_ptr<BaseTetromino> active_piece = nullptr;
@@ -26,11 +29,13 @@ private:
     double lock_delay_timer = 0;
     double gravity_accumulator = 0;
     bool is_piece_grounded = false;
-    double drop_interval = 0.4;
-    double animation_timer = 0;
+    bool lock_timer_is_active = false;
 
-    const double DAS_DELAY = 0.15;
-    const double ARR_RATE = 0.07;
+    double animation_timer = 0;
+    int current_level = 1;
+    int current_score = 0;
+    double get_drop_interval() const;
+    static int get_score_needed_for_level(int level);
 
     double das_timer_left = 0.0;
     double arr_timer_left = 0.0;

@@ -5,6 +5,6 @@
 #include "KeyboardMeaningUI.h"
 
 KeyboardMeaningUI::KeyboardMeaningUI() {
-    x = 450;
+    x = 500;
     y = 400;
 }

@@ -43,7 +43,7 @@ void Renderer::render(GameEngine& game) {
     const auto& ui_elements = game.get_visible_ui_elements();
 
     for (auto& element: ui_elements) {
-        auto el_type = element->get_type();
+        UIType el_type = element->get_type();
         switch (el_type) {
             case UIType::Text: {
                 auto text_el = static_cast<TextUI*>(element);
@@ -68,6 +68,17 @@ void Renderer::draw_text(const TextUI& text_el) {
     text.setString(text_el.text);
     text.setCharacterSize(text_el.size);
     text.setPosition(text_el.x, text_el.y);
+    // text.setOutlineColor(sf::Color::Black);
+    // text.setOutlineThickness(1.0f);
+
+    sf::Text shadow = text;
+
+    // 3. Налаштовуємо тінь
+    const float shadow_offset = 1.5f;
+    shadow.setPosition(text_el.x + shadow_offset, text_el.y + shadow_offset);
+    shadow.setFillColor(sf::Color(0, 0, 0, 120));
+
+    window.draw(shadow);
     window.draw(text);
 }
 
@@ -92,9 +103,14 @@ void Renderer::draw_active_piece(
     std::vector<Point> coords = active_piece.get_coords();
 
     for (const Point& p : coords) {
+        if (p.y < config::BOARD_BUFFER_HEIGHT) {
+            continue;
+        }
+        int visible_y = p.y - config::BOARD_BUFFER_HEIGHT;
+
         sf::Vector2f screen_pos(
             game_board_el.x + (p.x * config::BLOCK_SIZE_PIXELS) + config::BOARD_BORDER_THICK,
-            game_board_el.y + (p.y * config::BLOCK_SIZE_PIXELS) + config::BOARD_BORDER_THICK
+            game_board_el.y + (visible_y * config::BLOCK_SIZE_PIXELS) + config::BOARD_BORDER_THICK
             );
 
         block_sprite.setPosition(screen_pos);
@@ -111,7 +127,7 @@ void Renderer::draw_frozen_grid(const GameBoardUI &game_board_el) {
     if (!game_board_el.is_animation_active()) {
         animation_frame_counter = 0;
 
-        for (int y = 0; y < grid_data.size(); y++) {
+        for (int y = config::BOARD_BUFFER_HEIGHT; y < grid_data.size(); y++) {
             draw_grid_row(game_board_el, grid_data[y], y);
         }
     } else {
@@ -131,8 +147,10 @@ void Renderer::draw_frozen_grid(const GameBoardUI &game_board_el) {
 void Renderer::draw_grid_row(
     const GameBoardUI& game_board_el,
     const std::vector<TetrominoColor>& row_data,
-    int y_index)
-{
+    int y_index) {
+
+    int visible_y = y_index - config::BOARD_BUFFER_HEIGHT;
+
     for (int x = 0; x < row_data.size(); x++) {
 
         TetrominoColor color = row_data[x];
@@ -142,7 +160,7 @@ void Renderer::draw_grid_row(
 
             sf::Vector2f screen_pos(
                 game_board_el.x + (x * config::BLOCK_SIZE_PIXELS) + config::BOARD_BORDER_THICK,
-                game_board_el.y + (y_index * config::BLOCK_SIZE_PIXELS) + config::BOARD_BORDER_THICK
+                game_board_el.y + (visible_y * config::BLOCK_SIZE_PIXELS) + config::BOARD_BORDER_THICK
             );
 
             block_sprite.setPosition(screen_pos);

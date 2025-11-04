@@ -32,7 +32,7 @@ private:
     std::vector<std::vector<TetrominoColor>> grid_data;
     std::vector<int> animating_lines_indexes;
     const float inner_w = config::BLOCK_SIZE_PIXELS * config::BOARD_WIDTH_UNITS;
-    const float inner_h = config::BLOCK_SIZE_PIXELS * config::BOARD_HEIGHT_UNITS;
+    const float inner_h = config::BLOCK_SIZE_PIXELS * config::BOARD_VISIBLE_HEIGHT_UNITS;
     const float border  = config::BOARD_BORDER_THICK;
 };
 

@@ -9,9 +9,10 @@
 
 class BestScoreUI: public TextUI{
 public:
-    int best_score = 0;
-    BestScoreUI();
+    explicit BestScoreUI(const BestScoreSubscrMethod& score_sub_method);
+    long best_score = 0;
     UIType get_type() const override {return UIType::Text;}
+    void on_best_score_updated(long new_score);
 };
 
 

@@ -8,7 +8,7 @@
 #include <SFML/Window/Keyboard.hpp>
 
 #include "AllEnums.h"
-#include "Renderer.h"
+#include "../Renderer.h"
 
 struct KeyState {
     bool is_left_pressed = false;
@@ -29,7 +29,8 @@ private:
         {sf::Keyboard::S,     ElementaryEvent::SKeyPressed},
         {sf::Keyboard::Enter, ElementaryEvent::EnterPressed},
         {sf::Keyboard::N,     ElementaryEvent::NKeyPressed},
-        {sf::Keyboard::Escape, ElementaryEvent::EscapePressed}
+        {sf::Keyboard::Escape, ElementaryEvent::EscapePressed},
+        {sf::Keyboard::M, ElementaryEvent::MPressed}
     };
 
     KeyState previous_key_state;

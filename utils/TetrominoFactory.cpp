@@ -2,15 +2,16 @@
 // Created by Yulia Mala on 29.10.2025.
 //
 
+
 #include "TetrominoFactory.h"
 
-#include "tetromino/ITetromino.h"
-#include "tetromino/JTetromino.h"
-#include "tetromino/LTetromino.h"
-#include "tetromino/OTetromino.h"
-#include "tetromino/STetromino.h"
-#include "tetromino/TTetromino.h"
-#include "tetromino/ZTetromino.h"
+#include "../tetromino/ITetromino.h"
+#include "../tetromino/JTetromino.h"
+#include "../tetromino/LTetromino.h"
+#include "../tetromino/OTetromino.h"
+#include "../tetromino/STetromino.h"
+#include "../tetromino/TTetromino.h"
+#include "../tetromino/ZTetromino.h"
 
 TetrominoFactory::TetrominoFactory() {
     prototypes.push_back(std::make_unique<OTetromino>(TetrominoColor::None, Point{0,0}));

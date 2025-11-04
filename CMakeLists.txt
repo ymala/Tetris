@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.31)
 project(Tetris LANGUAGES CXX)
 
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 set(SFML_DIR "/opt/homebrew/opt/sfml@2/lib/cmake/SFML")
 
@@ -12,13 +13,13 @@ endif()
 
 
 add_executable(Tetris main.cpp
-        InputAdapter.cpp
-        InputAdapter.h
+        utils/InputAdapter.cpp
+        utils/InputAdapter.h
         GameEngine.cpp
         GameEngine.h
         Renderer.cpp
         Renderer.h
-        AllEnums.h
+        utils/AllEnums.h
         states/GameState.h
         states/MainMenuState.cpp
         states/MainMenuState.h
@@ -59,12 +60,17 @@ add_executable(Tetris main.cpp
         tetromino/TTetromino.h
         tetromino/ZTetromino.cpp
         tetromino/ZTetromino.h
-        TetrominoFactory.cpp
-        TetrominoFactory.h
+        utils/TetrominoFactory.cpp
+        utils/TetrominoFactory.h
         GameBoard.cpp
         GameBoard.h
         tetromino/BaseTetromino.cpp
-        GameConfig.h)
+        GameConfig.h
+        utils/TetrisMemento.h
+        utils/SaveLoadManager.cpp
+        utils/SaveLoadManager.h
+        utils/MusicManager.cpp
+        utils/MusicManager.h)
 set_target_properties(Tetris PROPERTIES MACOSX_BUNDLE_HIGH_RESOLUTION_CAPABLE TRUE)
 
 target_link_libraries(Tetris PRIVATE

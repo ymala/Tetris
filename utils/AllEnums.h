@@ -8,16 +8,19 @@
 
 enum class TetrominoColor;
 
-
 using GridCallback = std::function<void(const std::vector<std::vector<TetrominoColor>>&)>;
-using ScoreCallback = std::function<void(int, int)>;
+using ScoreCallback = std::function<void(long, int)>;
+using BestScoreCallback = std::function<void(long)>;
 using AnimationStartCallback = std::function<void(const std::vector<int>&)>;
 using AnimationStopCallback = std::function<void()>;
+using GameSavedCallback = std::function<void(const std::string&)>;
+
 using AnimStartSubscrMethod = std::function<void(AnimationStartCallback)>;
 using AnimStopSubscrMethod = std::function<void(AnimationStopCallback)>;
-
 using GridSubscribeMethod = std::function<void(GridCallback)>;
 using ScoreSubscribeMethod = std::function<void(ScoreCallback)>;
+using BestScoreSubscrMethod = std::function<void(BestScoreCallback)>;
+using SavedGameSubscrMethod = std::function<void(GameSavedCallback)>;
 
 struct Point {
     int x;
@@ -55,6 +58,7 @@ enum class ElementaryEvent {
     SpacePressed,
     EscapePressed,
     EnterPressed,
+    MPressed,
     None
 };
 
@@ -71,7 +75,8 @@ enum class GameCommand {
     MoveRightStopped,
     SoftDropStarted,
     SoftDropStopped,
-    Rotate
+    Rotate,
+    MusicOnOff
 };
 
 enum class VoidGameEvent {
@@ -81,6 +86,7 @@ enum class VoidGameEvent {
     CurrenGameResumed,
     BoardOverflowed,
     ProceedToMainMenu,
+    MusicOnOff
 };
 
 enum class UIType {
@@ -108,4 +114,13 @@ enum class TetrominoColor {
     Yellow
 };
 
+enum class TetrominoType {
+    I,
+    J,
+    L,
+    O,
+    S,
+    T,
+    Z
+};
 #endif //ALLENUMS_H

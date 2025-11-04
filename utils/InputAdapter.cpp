@@ -2,6 +2,7 @@
 // Created by Yulia Mala on 22.10.2025.
 //
 
+
 #include "InputAdapter.h"
 
 #include <SFML/Window/Event.hpp>

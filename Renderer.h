@@ -10,7 +10,7 @@
 
 #include "GameEngine.h"
 #include "UI/UIElement.h"
-#include "AllEnums.h"
+#include "utils/AllEnums.h"
 #include "UI/GameBoardUI.h"
 #include "UI/TextUI.h"
 

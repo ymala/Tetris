@@ -8,7 +8,7 @@
 #include <random>
 #include <vector>
 
-#include "tetromino/BaseTetromino.h"
+#include "../tetromino/BaseTetromino.h"
 
 
 class TetrominoFactory {

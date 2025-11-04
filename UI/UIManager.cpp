@@ -21,21 +21,38 @@ UIManager::UIManager(GameEngine& game): game(game) {
     };
 
     AnimStartSubscrMethod anim_start_method =
-        [this, &game](AnimationStartCallback cb) {
-            game.subscribe_to_animation_start(std::move(cb));
+        [this, &game](AnimationStartCallback call_back) {
+            game.subscribe_to_animation_start(std::move(call_back));
     };
 
     AnimStopSubscrMethod anim_stop_method =
-        [this, &game](AnimationStopCallback cb) {
-            game.subscribe_to_animation_stop(std::move(cb));
+        [this, &game](AnimationStopCallback call_back) {
+            game.subscribe_to_animation_stop(std::move(call_back));
     };
 
-    ui_elements[("best_score")] = std::make_unique<BestScoreUI>();
-    ui_elements["saved_games"] = std::make_unique<SavedGamesUI>();
+    ScoreSubscribeMethod score_sub_method =
+        [this, &game](ScoreCallback call_back) {
+            game.subscribe_to_score_change(std::move(call_back));
+        };
+
+    SavedGameSubscrMethod game_save_sub_method =
+        [this, &game](GameSavedCallback call_back) {
+            game.subscribe_to_game_saved(std::move(call_back));
+        };
+
+    BestScoreSubscrMethod best_score_sub_method =
+        [this, &game] (BestScoreCallback call_back) {
+            game.subscribe_to_best_score_updated(std::move(call_back));
+        };
+
+    ui_elements[("best_score")] = std::make_unique<BestScoreUI>(best_score_sub_method);
+    ui_elements["saved_games"] = std::make_unique<SavedGamesUI>(game_save_sub_method);
     ui_elements["game_board"] = std::make_unique<GameBoardUI>(
         grid_sub_method, anim_start_method, anim_stop_method
         );
-    ui_elements["current_score"] = std::make_unique<CurrentScoreUI>();
+    ui_elements["current_score"] = std::make_unique<CurrentScoreUI>(
+        score_sub_method
+        );
     ui_elements["keyboard_meaning"] = std::make_unique<KeyboardMeaningUI>();
 }
 

@@ -6,7 +6,7 @@
 #define GAMESTATE_H
 #include <queue>
 
-#include "../AllEnums.h"
+#include "../utils/AllEnums.h"
 #include "../UI/UIManager.h"
 
 

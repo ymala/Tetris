@@ -19,6 +19,9 @@ public:
 
     std::vector<Point> get_rotated_coords() const override;
 
+    TetrominoType get_type() const override {return TetrominoType::O;}
+
+
 };
 
 

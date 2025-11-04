@@ -6,7 +6,7 @@
 #define BASETETROMINO_H
 #include <memory>
 #include <vector>
-#include "../AllEnums.h"
+#include "../utils/AllEnums.h"
 
 
 enum class TetrominoColor;
@@ -24,6 +24,7 @@ public:
         ) const = 0;
     std::vector<Point> get_coords() const;
     virtual std::vector<Point> get_rotated_coords() const;
+    virtual TetrominoType get_type() const = 0;
     void rotate();
     void move(Point deltas);
 

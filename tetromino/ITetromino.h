@@ -16,8 +16,9 @@ public:
         ) const override {
         return std::make_unique<ITetromino>(color, anchor_coords);
     }
-};
 
+    TetrominoType get_type() const override {return TetrominoType::I;}
+};
 
 
 #endif //ITETROMINO_H

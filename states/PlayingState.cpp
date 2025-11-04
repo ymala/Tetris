@@ -3,7 +3,17 @@
 //
 
 #include "PlayingState.h"
+
+#include <iostream>
+
 #include "../GameEngine.h"
+#include "../tetromino/ITetromino.h"
+#include "../tetromino/JTetromino.h"
+#include "../tetromino/LTetromino.h"
+#include "../tetromino/OTetromino.h"
+#include "../tetromino/STetromino.h"
+#include "../tetromino/TTetromino.h"
+#include "../tetromino/ZTetromino.h"
 
 PlayingState::PlayingState(UIManager &ui, GameEngine& game): GameState(ui, game) {
     event_map[ElementaryEvent::LeftArrowPressed] = GameCommand::MoveLeftStarted;
@@ -14,6 +24,7 @@ PlayingState::PlayingState(UIManager &ui, GameEngine& game): GameState(ui, game)
     event_map[ElementaryEvent::DownArrowReleased] = GameCommand::SoftDropStopped;
     event_map[ElementaryEvent::UpArrowPressed] = GameCommand::Rotate;
     event_map[ElementaryEvent::SpacePressed] = GameCommand::PauseGame;
+    event_map[ElementaryEvent::MPressed] = GameCommand::MusicOnOff;
 
     current_substate = PlayingSubState::Spawning;
 
@@ -41,13 +52,13 @@ void PlayingState::on_enter() {
         );
     ui_manager.set_text(
     "keyboard_meaning",
-    std::string("Press Space --> to pause this game"));
+    std::string("Space:  pause this game \nM:  music On/Off"));
 
     is_left_held = false;
     is_right_held = false;
     is_soft_drop_held = false;
+    game.on_grid_changed(board->get_grid());
 }
-
 
 void PlayingState::update(double dt) {
     auto& foo = update_map[current_substate];
@@ -61,7 +72,6 @@ void PlayingState::update_spawning(double dt) {
 
     if (board->is_valid_position(coords)) {
         active_piece = std::move(new_piece);
-
         process_command_queue();
         current_substate = PlayingSubState::Falling;
     } else {
@@ -74,8 +84,10 @@ void PlayingState::update_animating(double dt) {
     animation_timer -= dt;
     if (animation_timer <= 0) {
         board->clear_full_lines();
+
         game.on_animation_stop();
         game.on_grid_changed(board->get_grid());
+
         current_substate = PlayingSubState::Spawning;
     }
 }
@@ -93,21 +105,28 @@ void PlayingState::update_falling(double dt) {
                 board->freeze_tetromino(*active_piece);
                 active_piece = nullptr;
                 game.on_grid_changed(board->get_grid());
+                lock_timer_is_active = false;
 
                 auto cleared_lines = board->get_full_lines_indexes();
                 if (cleared_lines.empty()) {
                     current_substate = PlayingSubState::Spawning;
                 } else {
-                    animation_timer = drop_interval;
+                    animation_timer = get_drop_interval() * 0.7;
                     current_substate = PlayingSubState::Animating;
                     game.on_animation_start(cleared_lines);
+
+                    current_score += cleared_lines.size() * (1 + cleared_lines.size()) / 2;
+                    if (current_score >= get_score_needed_for_level(current_level + 1)) {
+                        current_level += 1;
+                    }
+                    game.on_score_updated(current_score, current_level);
                 }
             }
             break;
         case false:
             gravity_accumulator += dt;
-            if (gravity_accumulator >= drop_interval) {
-                gravity_accumulator -= drop_interval;
+            if (gravity_accumulator >= get_drop_interval()) {
+                gravity_accumulator -= get_drop_interval();
                 apply_gravity();
             }
             break;
@@ -156,6 +175,9 @@ void PlayingState::process_command_queue() {
             case GameCommand::SoftDropStopped:
                 is_soft_drop_held = false;
                 break;
+            case GameCommand::MusicOnOff:
+                game.register_event(VoidGameEvent::MusicOnOff);
+                break;
             default:
                 break;
         }
@@ -165,7 +187,10 @@ void PlayingState::process_command_queue() {
 void PlayingState::apply_gravity() {
     if (!try_move(Point{0, 1})) {
         is_piece_grounded = true;
-        lock_delay_timer = drop_interval * 0.65;
+        if (!lock_timer_is_active) {
+            lock_delay_timer = get_drop_interval() * 0.3;
+            lock_timer_is_active = true;
+        }
     }
 }
 
@@ -178,7 +203,6 @@ void PlayingState::handle_can_fall_again() {
     );
     if (board->is_valid_position(coords_step_down)) {
         is_piece_grounded = false;
-        lock_delay_timer = 0;
     }
 }
 
@@ -192,7 +216,7 @@ bool PlayingState::try_move(Point deltas) {
     if (board->is_valid_position(new_coords)) {
         active_piece->move(deltas);
 
-        if (deltas.x != 0 && deltas.y == 0) {
+        if (deltas.x != 0) {
             handle_can_fall_again();
         }
         return true;
@@ -203,10 +227,10 @@ bool PlayingState::try_move(Point deltas) {
 void PlayingState::process_quick_movement(double dt) {
     if (is_left_held) {
         das_timer_left += dt;
-        if (das_timer_left >= DAS_DELAY) {
+        if (das_timer_left >= config::DAS_DELAY) {
             arr_timer_left += dt;
 
-            if (arr_timer_left >= ARR_RATE) {
+            if (arr_timer_left >= config::ARR_RATE) {
                 try_move(Point{-1, 0});
                 arr_timer_left = 0;
             }
@@ -216,10 +240,10 @@ void PlayingState::process_quick_movement(double dt) {
 
     if (is_right_held) {
         das_timer_right += dt;
-        if (das_timer_right >= DAS_DELAY) {
+        if (das_timer_right >= config::DAS_DELAY) {
             arr_timer_right += dt;
 
-            if (arr_timer_right >= ARR_RATE) {
+            if (arr_timer_right >= config::ARR_RATE) {
                 try_move(Point{1, 0});
                 arr_timer_right = 0;
             }
@@ -227,11 +251,102 @@ void PlayingState::process_quick_movement(double dt) {
         return;
     }
 
-    if (is_soft_drop_held) {
+    if (is_soft_drop_held && !is_piece_grounded) {
         arr_timer_soft_drop += dt;
 
-        if (arr_timer_soft_drop>= ARR_RATE) {
+        if (arr_timer_soft_drop>= config::ARR_RATE) {
             apply_gravity();
         }
     }
+}
+
+double PlayingState::get_drop_interval() const {
+    return 0.7 * std::exp(-0.07 * (current_level - 1));
+}
+
+
+int PlayingState::get_score_needed_for_level(int level) {
+    if (level <= 1) {
+        return 0;
+    }
+    double score = 120.0 * (std::pow(1.1, level - 1) - 1.0);
+    return static_cast<int>(std::ceil(score));
+}
+
+TetrisMemento PlayingState::create_memento() {
+    TetrisMemento memento = TetrisMemento();
+    memento.save_timestamp = std::time(nullptr);
+    memento.current_substate = current_substate;
+    memento.lock_delay_timer = lock_delay_timer;
+    memento.gravity_accumulator = gravity_accumulator;
+    memento.is_piece_grounded = is_piece_grounded;
+    memento.lock_timer_is_active = lock_timer_is_active;
+    memento.animation_timer = animation_timer;
+    memento.current_level = current_level;
+    memento.current_score = current_score;
+
+    memento.board = board->get_memento();
+
+    memento.active_piece_type = active_piece->get_type();
+    memento.active_piece_color = active_piece->color;
+    memento.active_piece_anchor_coords = active_piece->anchor_coords;
+
+    return memento;
+}
+
+
+void PlayingState::restore_from_memento(TetrisMemento& memento) {
+    current_substate = memento.current_substate;
+    lock_delay_timer = memento.lock_delay_timer;
+    gravity_accumulator = memento.gravity_accumulator;
+    is_piece_grounded = memento.is_piece_grounded;
+    lock_timer_is_active = memento.lock_timer_is_active;
+    animation_timer = memento.animation_timer;
+    current_level = memento.current_level;
+    current_score = memento.current_score;
+
+    board->restore_from_memento(memento.board);
+
+    std::unique_ptr<BaseTetromino> new_piece;
+
+    switch (memento.active_piece_type) {
+        case TetrominoType::I:
+            new_piece = std::make_unique<ITetromino>(
+                memento.active_piece_color, memento.active_piece_anchor_coords
+                );
+            break;
+        case TetrominoType::J:
+            new_piece = std::make_unique<JTetromino>(
+                memento.active_piece_color, memento.active_piece_anchor_coords
+                );
+            break;
+        case TetrominoType::L:
+            new_piece = std::make_unique<LTetromino>(
+                memento.active_piece_color, memento.active_piece_anchor_coords
+                );
+            break;
+        case TetrominoType::O:
+            new_piece = std::make_unique<OTetromino>(
+                memento.active_piece_color, memento.active_piece_anchor_coords
+                );
+            break;
+        case TetrominoType::S:
+            new_piece = std::make_unique<STetromino>(
+                memento.active_piece_color, memento.active_piece_anchor_coords
+                );
+            break;
+        case TetrominoType::T:
+            new_piece = std::make_unique<TTetromino>(
+                memento.active_piece_color, memento.active_piece_anchor_coords
+                );
+            break;
+        case TetrominoType::Z:
+            new_piece = std::make_unique<ZTetromino>(
+                memento.active_piece_color, memento.active_piece_anchor_coords
+                );
+            break;
+    }
+    active_piece = std::move(new_piece);
+
+    game.on_grid_changed(board->get_grid());
 }

@@ -1,8 +1,7 @@
-#include <iostream>
 #include <SFML/Graphics.hpp>
 
 #include "GameEngine.h"
-#include "InputAdapter.h"
+#include "utils/InputAdapter.h"
 #include "Renderer.h"
 
 int main() {
@@ -21,7 +20,7 @@ int main() {
             if (event.type == sf::Event::Closed)
                 renderer.window.close();
 
-            auto elementary_event = input_adapter.translate(event);
+            ElementaryEvent elementary_event = input_adapter.translate(event);
 
             if (elementary_event != ElementaryEvent::None) {
                 game.handle_input(elementary_event);

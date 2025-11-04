@@ -6,16 +6,22 @@
 #define GAMEBOARD_H
 #include <vector>
 
-#include "AllEnums.h"
+#include "utils/AllEnums.h"
 #include "GameConfig.h"
 
+struct BoardMemento {
+    int width;
+    int logical_height;
+    int buffer_height;
+    TetrominoColor grid[config::BOARD_LOGICAL_HEIGHT][config::BOARD_WIDTH_UNITS];
+};
 
 class BaseTetromino;
 
 class GameBoard {
 public:
     int width = config::BOARD_WIDTH_UNITS;
-    int height = config::BOARD_HEIGHT_UNITS;
+    int height = config::BOARD_LOGICAL_HEIGHT;
 
     GameBoard();
     bool is_valid_position(const std::vector<Point>& future_coords) const;
@@ -23,6 +29,8 @@ public:
     void freeze_tetromino(const BaseTetromino& piece);
     std::vector<int> get_full_lines_indexes() const;
     int clear_full_lines();
+    BoardMemento get_memento();
+    void restore_from_memento(BoardMemento memento);
 private:
     std::vector<std::vector<TetrominoColor>> grid;
 
