@@ -68,12 +68,9 @@ void Renderer::draw_text(const TextUI& text_el) {
     text.setString(text_el.text);
     text.setCharacterSize(text_el.size);
     text.setPosition(text_el.x, text_el.y);
-    // text.setOutlineColor(sf::Color::Black);
-    // text.setOutlineThickness(1.0f);
 
     sf::Text shadow = text;
 
-    // 3. Налаштовуємо тінь
     const float shadow_offset = 1.5f;
     shadow.setPosition(text_el.x + shadow_offset, text_el.y + shadow_offset);
     shadow.setFillColor(sf::Color(0, 0, 0, 120));

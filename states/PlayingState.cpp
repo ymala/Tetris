@@ -58,6 +58,7 @@ void PlayingState::on_enter() {
     is_right_held = false;
     is_soft_drop_held = false;
     game.on_grid_changed(board->get_grid());
+    game.on_score_updated(current_score, current_level);
 }
 
 void PlayingState::update(double dt) {
@@ -108,6 +109,7 @@ void PlayingState::update_falling(double dt) {
                 lock_timer_is_active = false;
 
                 auto cleared_lines = board->get_full_lines_indexes();
+
                 if (cleared_lines.empty()) {
                     current_substate = PlayingSubState::Spawning;
                 } else {

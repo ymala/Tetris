@@ -14,6 +14,7 @@ class GameEngine;
 class UIManager {
 public:
     explicit UIManager(GameEngine& game);
+
     void show(const std::vector<std::string>& names);
     void hide_all();
     const std::vector<UIElement*>& get_visible_elements() const;
