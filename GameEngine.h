@@ -2,8 +2,8 @@
 // Created by Yulia Mala on 22.10.2025.
 //
 
-#ifndef GAMEENGINE_H
-#define GAMEENGINE_H
+#pragma once
+
 #include <queue>
 #include <unordered_map>
 #include "utils/AllEnums.h"
@@ -24,8 +24,8 @@ public:
     void update(double dt);
     void register_event(VoidGameEvent game_event);
     const std::vector<UIElement*>& get_visible_ui_elements() const;
-    std::unique_ptr<BaseTetromino>  get_new_tetromino(Point anchor_coords);
-    BaseTetromino* get_active_piece() const;
+    std::shared_ptr<BaseTetromino>  get_new_tetromino(Point anchor_coords);
+    std::shared_ptr<BaseTetromino> get_active_piece() const;
 
     void subscribe_to_grid_change(GridCallback callback);
     void subscribe_to_score_change(ScoreCallback callback);
@@ -42,12 +42,12 @@ public:
     void on_best_score_updated(long best_score);
 
 private:
-    GameState* current_state;
+    GameStateType current_state;
     std::queue<VoidGameEvent> event_queue;
     std::unique_ptr<TetrominoFactory> tetromino_factory;
     std::unique_ptr<SaveLoadManager> save_load_manager;
     std::unique_ptr<MusicManager> music_manager;
-    std::unordered_map<std::string, std::unique_ptr<GameState>> states;
+    std::unordered_map<GameStateType, std::unique_ptr<GameState>> states;
     std::vector<GridCallback> grid_subscribers;
     std::vector<ScoreCallback> score_subscribers;
     std::vector<AnimationStartCallback> anim_start_subscribers;
@@ -61,7 +61,3 @@ private:
 
     void handle_events();
 };
-
-
-
-#endif //GAMEENGINE_H

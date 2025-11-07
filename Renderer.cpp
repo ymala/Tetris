@@ -52,7 +52,7 @@ void Renderer::render(GameEngine& game) {
             }
             case UIType::GameBoard: {
                 auto board_el = static_cast<GameBoardUI*>(element);
-                BaseTetromino* active_piece = game.get_active_piece();
+                auto active_piece = game.get_active_piece();
                 draw_game_board(*board_el, active_piece);
                 break;
             }
@@ -80,7 +80,7 @@ void Renderer::draw_text(const TextUI& text_el) {
 }
 
 void Renderer::draw_game_board(
-    const GameBoardUI &game_board_el, BaseTetromino* active_piece
+    const GameBoardUI &game_board_el, std::shared_ptr<BaseTetromino> active_piece
     ) {
     window.draw(game_board_el.game_board_panel);
 

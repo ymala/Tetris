@@ -70,7 +70,9 @@ add_executable(Tetris main.cpp
         utils/SaveLoadManager.cpp
         utils/SaveLoadManager.h
         utils/MusicManager.cpp
-        utils/MusicManager.h)
+        utils/MusicManager.h
+        Game.cpp
+        Game.h)
 set_target_properties(Tetris PROPERTIES MACOSX_BUNDLE_HIGH_RESOLUTION_CAPABLE TRUE)
 
 target_link_libraries(Tetris PRIVATE

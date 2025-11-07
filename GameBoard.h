@@ -2,17 +2,16 @@
 // Created by Yulia Mala on 29.10.2025.
 //
 
-#ifndef GAMEBOARD_H
-#define GAMEBOARD_H
+#pragma once
 #include <vector>
 
 #include "utils/AllEnums.h"
 #include "GameConfig.h"
 
 struct BoardMemento {
-    int width;
-    int logical_height;
-    int buffer_height;
+    int width = config::BOARD_WIDTH_UNITS;
+    int logical_height = config::BOARD_LOGICAL_HEIGHT;
+    int buffer_height = config::BOARD_BUFFER_HEIGHT;
     TetrominoColor grid[config::BOARD_LOGICAL_HEIGHT][config::BOARD_WIDTH_UNITS];
 };
 
@@ -37,7 +36,3 @@ private:
     bool is_coord_filled(int x, int y) const;
     bool is_within_boundaries(int x, int y) const;
 };
-
-
-
-#endif //GAMEBOARD_H

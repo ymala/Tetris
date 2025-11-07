@@ -2,8 +2,7 @@
 // Created by Yulia Mala on 23.10.2025.
 //
 
-#ifndef BESTSCOREUI_H
-#define BESTSCOREUI_H
+#pragma once
 #include "TextUI.h"
 
 
@@ -14,7 +13,3 @@ public:
     UIType get_type() const override {return UIType::Text;}
     void on_best_score_updated(long new_score);
 };
-
-
-
-#endif //BESTSCOREUI_H

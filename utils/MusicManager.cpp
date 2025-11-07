@@ -17,7 +17,10 @@ void MusicManager::start_track_at_random() {
     time_dist = std::uniform_int_distribution<>(0, duration.asSeconds());
     float random_seconds = time_dist(gen);
     music.play();
+    music.pause();
     music.setPlayingOffset(sf::seconds(random_seconds));
+    music.play();
+
 }
 
 void MusicManager::pause() {

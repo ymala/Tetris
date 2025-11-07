@@ -2,8 +2,7 @@
 // Created by Yulia Mala on 23.10.2025.
 //
 
-#ifndef TEXTUI_H
-#define TEXTUI_H
+#pragma once
 #include <string>
 
 #include "UIElement.h"
@@ -15,7 +14,3 @@ public:
     std::string text;
     int size = 24;
 };
-
-
-
-#endif //TEXTUI_H

@@ -2,8 +2,7 @@
 // Created by Yulia Mala on 03.11.2025.
 //
 
-#ifndef SAVELOADMANAGER_H
-#define SAVELOADMANAGER_H
+#pragma once
 #include <filesystem>
 
 #include "TetrisMemento.h"
@@ -19,7 +18,3 @@ public:
     void save_score(long score);
     long load_score();
 };
-
-
-
-#endif //SAVELOADMANAGER_H

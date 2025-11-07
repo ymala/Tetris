@@ -2,8 +2,7 @@
 // Created by Yulia Mala on 23.10.2025.
 //
 
-#ifndef GAMEBOARDUI_H
-#define GAMEBOARDUI_H
+#pragma once
 #include <SFML/Graphics/RectangleShape.hpp>
 
 #include "UIElement.h"
@@ -35,7 +34,3 @@ private:
     const float inner_h = config::BLOCK_SIZE_PIXELS * config::BOARD_VISIBLE_HEIGHT_UNITS;
     const float border  = config::BOARD_BORDER_THICK;
 };
-
-
-
-#endif //GAMEBOARDUI_H

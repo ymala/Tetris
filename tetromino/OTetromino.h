@@ -2,8 +2,8 @@
 // Created by Yulia Mala on 29.10.2025.
 //
 
-#ifndef OTETROMINO_H
-#define OTETROMINO_H
+#pragma once
+
 #include "BaseTetromino.h"
 
 
@@ -11,10 +11,10 @@ class OTetromino: public BaseTetromino {
 public:
     OTetromino(TetrominoColor color, Point anchor_coords);
 
-    std::unique_ptr<BaseTetromino> create_instance(
+    std::shared_ptr<BaseTetromino> create_instance(
         TetrominoColor color, Point anchor_coords
         ) const override {
-        return std::make_unique<OTetromino>(color, anchor_coords);
+        return std::make_shared<OTetromino>(color, anchor_coords);
     }
 
     std::vector<Point> get_rotated_coords() const override;
@@ -23,7 +23,3 @@ public:
 
 
 };
-
-
-
-#endif //OTETROMINO_H

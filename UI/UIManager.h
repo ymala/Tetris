@@ -2,8 +2,7 @@
 // Created by Yulia Mala on 23.10.2025.
 //
 
-#ifndef UIMANAGER_H
-#define UIMANAGER_H
+#pragma once
 #include <map>
 #include <string>
 #include "UIElement.h"
@@ -25,7 +24,3 @@ private:
     std::unordered_map<std::string, std::unique_ptr<UIElement>> ui_elements;
     std::vector<UIElement*> visible_elements;
 };
-
-
-
-#endif //UIMANAGER_H

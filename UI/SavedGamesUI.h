@@ -2,8 +2,7 @@
 // Created by Yulia Mala on 23.10.2025.
 //
 
-#ifndef SAVEDGAMESUI_H
-#define SAVEDGAMESUI_H
+#pragma once
 #include "TextUI.h"
 
 
@@ -13,7 +12,3 @@ public:
     UIType get_type() const override {return UIType::Text;}
     void on_game_saved(std::string name);
 };
-
-
-
-#endif //SAVEDGAMESUI_H

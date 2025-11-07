@@ -2,8 +2,8 @@
 // Created by Yulia Mala on 22.10.2025.
 //
 
-#ifndef GAMEOVERSTATE_H
-#define GAMEOVERSTATE_H
+#pragma once
+
 #include "GameState.h"
 
 
@@ -14,7 +14,3 @@ public:
      void update(double dt) override;
      void on_enter() override;
 };
-
-
-
-#endif //GAMEOVERSTATE_H

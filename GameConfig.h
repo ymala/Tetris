@@ -2,8 +2,7 @@
 // Created by Yulia Mala on 30.10.2025.
 //
 
-#ifndef GAMECONFIG_H
-#define GAMECONFIG_H
+#pragma once
 
 namespace config {
     const int BOARD_WIDTH_UNITS = 10;
@@ -24,4 +23,3 @@ namespace config {
 
 }
 
-#endif //GAMECONFIG_H

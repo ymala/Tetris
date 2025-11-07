@@ -2,8 +2,8 @@
 // Created by Yulia Mala on 22.10.2025.
 //
 
-#ifndef PLAYINGSTATE_H
-#define PLAYINGSTATE_H
+#pragma once
+
 #include "GameState.h"
 #include "../GameBoard.h"
 #include "../utils/TetrisMemento.h"
@@ -17,14 +17,14 @@ public:
 
     void update(double dt) override;
     void on_enter() override;
-    BaseTetromino* get_active_piece_ptr() const {return active_piece.get();}
+    std::shared_ptr<BaseTetromino> get_active_piece_ptr() const {return active_piece;}
     TetrisMemento create_memento();
     void restore_from_memento(TetrisMemento& memento);
 private:
     Point spawning_point = Point{config::BOARD_WIDTH_UNITS / 2, 0};
     PlayingSubState current_substate;
     std::unique_ptr<GameBoard> board;
-    std::unique_ptr<BaseTetromino> active_piece = nullptr;
+    std::shared_ptr<BaseTetromino> active_piece = nullptr;
     std::unordered_map<PlayingSubState, std::function<void(double dt)>> update_map;
     double lock_delay_timer = 0;
     double gravity_accumulator = 0;
@@ -57,7 +57,3 @@ private:
     void handle_can_fall_again();
     void process_quick_movement(double dt);
 };
-
-
-
-#endif //PLAYINGSTATE_H

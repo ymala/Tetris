@@ -26,7 +26,7 @@ TetrominoFactory::TetrominoFactory() {
     color_dist = std::uniform_int_distribution<>(1, colors.size() - 1);
 }
 
-std::unique_ptr<BaseTetromino> TetrominoFactory::create(Point anchor_coords) {
+std::shared_ptr<BaseTetromino> TetrominoFactory::create(Point anchor_coords) {
     auto& prototype = prototypes[shape_dist(gen)];
     TetrominoColor random_color = colors[color_dist(gen)];
 

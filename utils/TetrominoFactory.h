@@ -2,8 +2,7 @@
 // Created by Yulia Mala on 29.10.2025.
 //
 
-#ifndef TETROMINOFACTORY_H
-#define TETROMINOFACTORY_H
+#pragma once
 #include <memory>
 #include <random>
 #include <vector>
@@ -14,7 +13,7 @@
 class TetrominoFactory {
 public:
     TetrominoFactory();
-    std::unique_ptr<BaseTetromino> create(Point anchor_coords);
+    std::shared_ptr<BaseTetromino> create(Point anchor_coords);
 private:
     std::vector<std::unique_ptr<BaseTetromino>> prototypes;
     std::vector<TetrominoColor> colors = {
@@ -31,7 +30,3 @@ private:
     std::uniform_int_distribution<> shape_dist;
     std::uniform_int_distribution<> color_dist;
 };
-
-
-
-#endif //TETROMINOFACTORY_H

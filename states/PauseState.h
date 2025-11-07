@@ -2,8 +2,8 @@
 // Created by Yulia Mala on 22.10.2025.
 //
 
-#ifndef PAUSESTATE_H
-#define PAUSESTATE_H
+#pragma once
+
 #include "GameState.h"
 
 
@@ -14,7 +14,3 @@ public:
     void update(double dt) override;
     void on_enter() override;
 };
-
-
-
-#endif //PAUSESTATE_H

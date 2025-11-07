@@ -2,8 +2,7 @@
 // Created by Yulia Mala on 23.10.2025.
 //
 
-#ifndef CURRENTSCOREUI_H
-#define CURRENTSCOREUI_H
+#pragma once
 #include "TextUI.h"
 
 
@@ -16,7 +15,3 @@ public:
 
     void on_score_changed(long score, int level);
 };
-
-
-
-#endif //CURRENTSCOREUI_H

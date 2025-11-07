@@ -2,8 +2,7 @@
 // Created by Yulia Mala on 22.10.2025.
 //
 
-#ifndef ALLENUMS_H
-#define ALLENUMS_H
+#pragma once
 #include <functional>
 
 enum class TetrominoColor;
@@ -100,6 +99,13 @@ enum class PlayingSubState {
     Animating
 };
 
+enum class GameStateType {
+    GameOver,
+    MainMenu,
+    Pause,
+    Playing
+};
+
 enum class TetrominoColor {
     None,
     Aqua,
@@ -123,4 +129,4 @@ enum class TetrominoType {
     T,
     Z
 };
-#endif //ALLENUMS_H
+

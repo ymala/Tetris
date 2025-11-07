@@ -2,8 +2,7 @@
 // Created by Yulia Mala on 22.10.2025.
 //
 
-#ifndef INPUTADAPTER_H
-#define INPUTADAPTER_H
+#pragma once
 #include <queue>
 #include <SFML/Window/Keyboard.hpp>
 
@@ -35,7 +34,3 @@ private:
 
     KeyState previous_key_state;
 };
-
-
-
-#endif //INPUTADAPTER_H

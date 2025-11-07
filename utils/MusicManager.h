@@ -2,12 +2,10 @@
 // Created by Yulia Mala on 04.11.2025.
 //
 
-#ifndef MUSICMANAGER_H
-#define MUSICMANAGER_H
+#pragma once
 
 
 
-// MusicManager.h
 #include <random>
 #include <SFML/Audio.hpp>
 
@@ -26,8 +24,3 @@ private:
     std::mt19937 gen{rd()};
     std::uniform_int_distribution<> time_dist;
 };
-
-
-
-
-#endif //MUSICMANAGER_H

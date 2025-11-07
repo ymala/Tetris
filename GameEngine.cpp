@@ -13,13 +13,13 @@
 
 GameEngine::GameEngine() {
     ui_manager = std::make_unique<UIManager>(*this);
-    states["playing"] = std::make_unique<PlayingState>(*ui_manager, *this);
-    states["main_menu"] = std::make_unique<MainMenuState>(*ui_manager, *this);
-    states["pause"]     = std::make_unique<PauseState>(*ui_manager, *this);
-    states["game_over"] = std::make_unique<GameOverState>(*ui_manager, *this);
+    states[GameStateType::Playing] = std::make_unique<PlayingState>(*ui_manager, *this);
+    states[GameStateType::MainMenu] = std::make_unique<MainMenuState>(*ui_manager, *this);
+    states[GameStateType::Pause]     = std::make_unique<PauseState>(*ui_manager, *this);
+    states[GameStateType::GameOver] = std::make_unique<GameOverState>(*ui_manager, *this);
 
-    current_state = states["main_menu"].get();
-    current_state->on_enter();
+    current_state = GameStateType::MainMenu;
+    states[current_state]->on_enter();
 
     tetromino_factory = std::make_unique<TetrominoFactory>();
     save_load_manager = std::make_unique<SaveLoadManager>();
@@ -37,12 +37,12 @@ GameEngine::GameEngine() {
 
 
 void GameEngine::handle_input(ElementaryEvent el_event) {
-    current_state->handle_input(el_event);
+    states[current_state]->handle_input(el_event);
 }
 
 void GameEngine::update(double dt) {
     handle_events();
-    current_state->update(dt);
+    states[current_state]->update(dt);
 }
 
 const std::vector<UIElement*>& GameEngine::get_visible_ui_elements() const {
@@ -61,40 +61,40 @@ void GameEngine::handle_events() {
 
         switch (event) {
             case VoidGameEvent::NewGameStarted:
-                current_state = states["playing"].get();
-                current_state->on_enter();
+                current_state = GameStateType::Playing;
+                states[current_state]->on_enter();
                 music_manager->start_track_at_random();
                 music_on = true;
                 break;
             case VoidGameEvent::CurrentGamePaused:
-                current_state = states["pause"].get();
-                current_state->on_enter();
+                current_state = GameStateType::Pause;
+                states[current_state]->on_enter();
                 music_manager->pause();
                 music_on = false;
                 break;
             case VoidGameEvent::CurrenGameResumed:
-                current_state = states["playing"].get();
-                current_state->on_enter();
+                current_state = GameStateType::Playing;
+                states[current_state]->on_enter();
                 music_manager->resume();
                 break;
             case VoidGameEvent::BoardOverflowed:
-                current_state = states["game_over"].get();
-                states["playing"] = std::make_unique<PlayingState>(*ui_manager, *this);
-                current_state->on_enter();
+                current_state = GameStateType::GameOver;
+                states[GameStateType::Playing] = std::make_unique<PlayingState>(*ui_manager, *this);
+                states[current_state]->on_enter();
                 music_manager->stop();
                 music_on = false;
                 break;
             case VoidGameEvent::ProceedToMainMenu:
-                current_state = states["main_menu"].get();
-                states["playing"] = std::make_unique<PlayingState>(*ui_manager, *this);
-                current_state->on_enter();
+                current_state = GameStateType::MainMenu;
+                states[GameStateType::Playing] = std::make_unique<PlayingState>(*ui_manager, *this);
+                states[current_state]->on_enter();
                 break;
             case VoidGameEvent::SavedGameResumed: {
                 TetrisMemento memento = save_load_manager->load();
-                states["playing"] = std::make_unique<PlayingState>(*ui_manager, *this);
-                current_state = states["playing"].get();
-                current_state->on_enter();
-                auto* playing_state = static_cast<PlayingState*>(states.at("playing").get());
+                states[GameStateType::Playing] = std::make_unique<PlayingState>(*ui_manager, *this);
+                current_state = GameStateType::Playing;
+                states[current_state]->on_enter();
+                auto* playing_state = static_cast<PlayingState*>(states.at(GameStateType::Playing).get());
                 playing_state->restore_from_memento(memento);
                 music_manager->start_track_at_random();
                 music_on = true;
@@ -113,13 +113,13 @@ void GameEngine::handle_events() {
     }
 }
 
-std::unique_ptr<BaseTetromino> GameEngine::get_new_tetromino(Point anchor_coords) {
-    std::unique_ptr<BaseTetromino> new_piece = tetromino_factory->create(anchor_coords);
+std::shared_ptr<BaseTetromino> GameEngine::get_new_tetromino(Point anchor_coords) {
+    std::shared_ptr<BaseTetromino> new_piece = tetromino_factory->create(anchor_coords);
     return new_piece;
 }
 
-BaseTetromino* GameEngine::get_active_piece() const {
-    auto* playing_state = static_cast<PlayingState*>(states.at("playing").get());
+std::shared_ptr<BaseTetromino> GameEngine::get_active_piece() const {
+    auto* playing_state = static_cast<PlayingState*>(states.at(GameStateType::Playing).get());
     return playing_state->get_active_piece_ptr();
 }
 
@@ -172,7 +172,7 @@ void GameEngine::on_score_updated(long score, int level) {
 }
 
 void GameEngine::save_game() {
-    auto& playing_state_ptr = states.at("playing");
+    auto& playing_state_ptr = states.at(GameStateType::Playing);
     auto* playing_state = static_cast<PlayingState*>(playing_state_ptr.get());
 
     TetrisMemento memento = playing_state->create_memento();

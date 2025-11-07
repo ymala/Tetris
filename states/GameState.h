@@ -2,8 +2,8 @@
 // Created by Yulia Mala on 22.10.2025.
 //
 
-#ifndef GAMESTATE_H
-#define GAMESTATE_H
+#pragma once
+
 #include <queue>
 
 #include "../utils/AllEnums.h"
@@ -28,7 +28,3 @@ public:
 protected:
     std::unordered_map<ElementaryEvent, GameCommand> event_map;
 };
-
-
-
-#endif //GAMESTATE_H
